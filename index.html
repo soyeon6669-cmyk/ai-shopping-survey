@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 쇼핑 멘트 설문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, polite research questionnaire — one quiet column, nothing to distract from the answers
+IDEA: a printed survey booklet with a phone mock-up clipped to the page
+PICTURE: the fictional shopping-app chat screen, shown large on each evaluation step
+COLOUR and TYPE: paper white / deep ink, one coral accent for progress and selection; IBM Plex Sans KR
+LAYOUT: single 640px column, sticky progress bar, 7-point rows that stack on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf8,#15161a);--card:light-dark(#ffffff,#1e2026);--ink:light-dark(#1c1d22,#eceae6);
+--mute:light-dark(#62646c,#a3a5ad);--line:light-dark(#e4e1db,#30333b);--acc:light-dark(#5b3df0,#9d87ff);
+--accsoft:light-dark(#f0ecff,#2a2440);--app:light-dark(#7a5cff,#9d87ff);--bub:light-dark(#eef1f8,#262a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top div{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+main{max-width:640px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.2;margin:0 0 16px;text-wrap:balance}
+h2{font-size:20px;line-height:1.35;margin:28px 0 10px}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+ul.info{padding-left:18px;margin:12px 0}ul.info li{margin:4px 0}
+.q{margin:22px 0}.q>b{display:block;margin-bottom:10px;font-weight:500}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.opt:has(input:checked){border-color:var(--acc);background:var(--accsoft)}
+.lead{font-weight:500;margin:26px 0 6px}
+.row{padding:14px 0;border-top:1px solid var(--line)}.row:last-child{border-bottom:1px solid var(--line)}
+.row p{margin:0 0 10px}
+.lk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.lk label{display:grid;place-items:center;height:44px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:15px;background:var(--card)}
+.lk input{position:absolute;opacity:0;pointer-events:none}
+.lk label:has(input:checked){background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#15131f);font-weight:700}
+.lk label:has(input:focus-visible),.opt:has(input:focus-visible){outline:3px solid var(--app);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.miss{border-radius:8px;box-shadow:0 0 0 2px var(--acc);padding-inline:8px}
+.nav{display:flex;gap:10px;margin-top:30px}
+button{font:inherit;min-height:48px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1;font-weight:700}
+button:focus-visible{outline:3px solid var(--app);outline-offset:2px}
+.err{color:var(--acc);font-size:14px;margin-top:10px;min-height:1em}
+.scene{background:var(--accsoft);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.phone{max-width:352px;margin:0 auto 10px;border:10px solid #1b1830;border-radius:46px;background:linear-gradient(180deg,#eef1ff 0%,#f5f1ff 45%,#fbfaff 100%);color:#15131f;overflow:hidden;box-shadow:0 0 0 2px #3a3456,0 28px 50px -22px rgba(40,20,110,.55);font-family:"IBM Plex Sans KR",system-ui,sans-serif;letter-spacing:-.01em}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 2px;font-size:13px;font-weight:700}
+.sb span:last-child{display:flex;gap:5px;align-items:center}.sb svg{height:11px}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}.hd svg{width:20px;height:20px}
+.chat{padding:8px 16px 14px;display:grid;gap:14px;font-size:14.5px;line-height:1.6}
+.me{justify-self:end;background:linear-gradient(135deg,#7a5cff,#5b3df0);color:#fff;padding:11px 16px;border-radius:22px 22px 6px 22px;max-width:84%;box-shadow:0 8px 18px -10px rgba(91,61,240,.7)}
+.airow{display:grid;gap:10px}
+.av{display:flex;align-items:center;gap:8px;font-size:12px;color:#6e6a85;font-weight:500}.av svg{width:26px;height:26px;flex:none}
+.aicol{display:grid;gap:12px}
+.ai{font-size:17px;line-height:1.6;color:#15131f;font-weight:500}
+.prod{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:20px;overflow:hidden;box-shadow:0 10px 28px -14px rgba(60,40,140,.35);backdrop-filter:blur(8px)}
+.prod .img{background:#fff;display:grid;place-items:center;height:96px;position:relative}
+.prod .img .pimg{height:80px;width:auto}.prod .img i{position:absolute;left:10px;top:10px;font-style:normal;font-size:10.5px;font-weight:700;background:rgba(21,19,31,.82);color:#fff;border-radius:20px;padding:3px 9px}
+.prod .tx{padding:12px 14px 14px}.prod .nm{font-size:14px;font-weight:500;display:block;margin-bottom:4px}
+.prod .pr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.prod .pr s{font-size:11.5px;color:#a19db3}.prod .pr em{font-style:normal;color:#ff3d5a;font-weight:700;font-size:15px}.prod .pr b{font-size:17px;font-weight:700}
+.prod .meta{font-size:12px;color:#6e6a85;margin-top:4px}.prod .meta span{color:#ffb300}
+.prod .dl{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;color:#4a2fd6;background:#efeaff;border-radius:20px;padding:3px 9px}
+.prod .btn{display:block;margin-top:12px;text-align:center;border-radius:12px;padding:9px;font-size:13px;font-weight:700;background:#15131f;color:#fff}
+.beta{font-size:11px;color:#8c88a3;display:flex;align-items:center;gap:6px}.beta b{background:#a8a4ba;color:#fff;border-radius:6px;padding:1px 6px;font-size:10px}
+.inp{display:flex;align-items:center;gap:8px;padding:10px 14px 18px}
+.inp div{flex:1;background:#fff;border:1.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#8aa8ff,#a77bff,#ff9ad5) border-box;border-radius:24px;padding:10px 16px;font-size:12.5px;color:#9a96ad}
+.rec{font-size:11.5px;font-weight:700;color:#4a2fd6;margin-bottom:-6px}
+.stick{position:sticky;top:44px;z-index:4;display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:18px 0 4px;box-shadow:0 8px 18px -12px rgba(40,20,110,.35);font-size:14px;line-height:1.5}.stick svg{width:22px;height:22px;flex:none;margin-top:1px}.stick small{display:block;font-size:11px;color:var(--mute)}
+.inp span{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7a5cff,#5b3df0);display:grid;place-items:center;flex:none}.inp svg{width:15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair .phone{border-width:6px;border-radius:30px}.pair .chat{padding:6px 10px 10px;gap:10px}.pair .me{font-size:12px;padding:8px 11px}.pair .ai{font-size:13px}.pair .prod .img{height:72px}.pair .prod .img .pimg{height:60px}.pair>div{display:flex;flex-direction:column}.pair .phone{flex:1;width:100%}.pair .beta,.pair .inp{display:none}.pair .sb{padding:10px 16px 0}.pair h3{text-align:center;margin:0 0 6px;font-size:16px}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.lk{gap:4px}.lk label{height:42px}}
+textarea{width:100%;min-height:72px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink)}
+.end{text-align:center;padding-top:30px}.end .mark{font-size:44px;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+#csv{min-height:180px;font:12px/1.4 ui-monospace,monospace}
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}.dh h1{margin:0 0 4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:middle}.dot.on{background:#22b35e;box-shadow:0 0 0 4px rgba(34,179,94,.18)}
+.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;min-height:44px}.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.sm{font-size:13px}.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.kp .card{padding:16px}.kp b{display:block;font-size:clamp(20px,3vw,28px);margin-top:4px;line-height:1.2}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.ch{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0;font-size:13px}.br b{text-align:right;font-variant-numeric:tabular-nums}
+.bt{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bt i{display:block;height:100%;border-radius:7px;transition:width .5s}.c1{background:#ff6b5a}.c2{background:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ct{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}.ct th,.ct td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.ct th{font-weight:500;color:var(--mute);font-size:13px}.ct .n{text-align:right;font-variant-numeric:tabular-nums}
+.bad{color:#e5402a}.fbx{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}.fbx summary{cursor:pointer;font-weight:500;min-height:28px}.fbx p{margin:8px 0 0;font-size:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.empty{text-align:center;padding:40px 20px;margin-top:16px}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.cg,.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bt i{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><div><span id="stepLbl">시작</span><div class="bar"><i id="barFill" style="width:0"></i></div></div></div>
+<main id="app"></main>
+<script>
+{
+const PRODUCT = {name:'소리결 이어버드 S2', price:'89,000원', rate:'★ 4.6', rev:'리뷰 1,284개'};
+const MENT = {
+con:'조건에 가장 잘 맞는 상품은 소리결 이어버드 S2예요. 지금 바로 구매하세요.',
+cho:'조건에 맞는 상품을 찾았어요. 소리결 이어버드 S2가 잘 맞을 것 같은데, 다른 후보도 함께 비교해 보시겠어요?'
+};
+const GRIDS = [
+{lead:'방금 본 AI의 추천 멘트에 대해, 다음 문장에 얼마나 동의하십니까?', items:[['A1','이 추천 멘트는 주의를 흐트러뜨린다'],['A2','이 추천 멘트는 마음을 불편하게 한다'],['A3','이 추천 멘트는 불쑥 끼어드는 느낌이다'],['A4','이 추천 멘트는 눈에 거슬린다']]},
+{lead:'방금 본 AI의 추천에 대해, 다음 문장에 얼마나 동의하십니까?', items:[['B1','이 추천은 상품 선택에 대한 나의 자유로운 결정을 제한하는 것 같다'],['B2','이 추천은 상품을 나에게 강요하는 것 같다'],['B3','이 추천은 상품을 구매하도록 나를 조작하는 것 같다'],['M1','이 추천을 보고, 상품은 내가 스스로 고를 수 있다고 느꼈다'],['M2','이 AI는 내가 다른 상품도 고를 수 있도록 해 주었다']]},
+{lead:'방금 본 AI의 추천 멘트에 대해, 다음 문장에 얼마나 동의하십니까?', items:[['C1','이 추천 멘트를 보고 짜증이 났다'],['C2','이 추천 멘트를 보고 화가 났다'],['C3','이 추천 멘트를 보고 성가셨다']]}
+];
+const FB = [];
+const FB_OLD = [
+['fb1','1. 설문이 길거나 지루하게 느껴진 부분이 있었나요?'],
+['fb2','2. 뜻이 헷갈리거나 두 번 읽은 문항이 있었나요? (예: "조작하는 것 같다", "눈에 거슬린다")'],
+['fb3','3. 비슷한 질문을 반복한다고 느낀 문항이 있었나요?'],
+['fb4','4. 첫 번째 화면과 두 번째 화면의 차이가 무엇이었다고 느끼셨나요?'],
+['fb5','5. 같은 상품이 두 번 나와서 어색하거나 헷갈리지 않았나요?'],
+['fb6','6. 실제로 이어폰을 사는 상황이라고 상상하며 답할 수 있었나요?'],
+['fb7','7. 화면 속 상품이 어떤 제품처럼 보였나요?'],
+['fb8','8. 화면 글씨나 버튼이 잘 보이고 누르기 편했나요? 그 밖에 바꿨으면 하는 점이 있나요?']
+];
+const ITEM_IDS = GRIDS.flatMap(g=>g.items.map(i=>i[0]));
+const order = Math.random()<0.5 ? ['con','cho'] : ['cho','con'];
+const pairLeft = Math.random()<0.5 ? 'con' : 'cho';
+const A = {version:'main-1', order: order.join('-'), pairLeft, startedAt: new Date().toISOString(), con:{}, cho:{}, fb:{}};
+const t0 = Date.now();
+let step = 0;
+const app = document.getElementById('app');
+const earbud = '<svg class="pimg" viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="ec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5d9e3"/></linearGradient><radialGradient id="eb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e6e9f0"/><stop offset="1" stop-color="#c3c8d4"/></radialGradient></defs><ellipse cx="80" cy="102" rx="58" ry="5" fill="#2a2450" opacity=".12"/><rect x="34" y="46" width="92" height="52" rx="26" fill="url(#ec)" stroke="#cdd2dc"/><path d="M36 62h88" stroke="#cdd2dc"/><circle cx="80" cy="82" r="2.4" fill="#38d97a"/><g transform="rotate(-14 56 30)"><ellipse cx="56" cy="30" rx="17" ry="15" fill="url(#eb)" stroke="#c9ced8"/><ellipse cx="47" cy="27" rx="8" ry="7" fill="#7b8190"/><ellipse cx="61" cy="24" rx="5" ry="3" fill="#fff" opacity=".9"/></g><g transform="rotate(14 104 30)"><ellipse cx="104" cy="30" rx="17" ry="15" fill="url(#eb)" stroke="#c9ced8"/><ellipse cx="113" cy="27" rx="8" ry="7" fill="#7b8190"/><ellipse cx="99" cy="24" rx="5" ry="3" fill="#fff" opacity=".9"/></g></svg>';
+const sbar = '<div class="sb"><span>9:41</span><span><svg viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg><svg viewBox="0 0 16 11"><path d="M8 10.5l2.4-2.6a3.4 3.4 0 0 0-4.8 0zM3.6 5.8a6.2 6.2 0 0 1 8.8 0l1.4-1.5a8.3 8.3 0 0 0-11.6 0zM.4 2.5a10.8 10.8 0 0 1 15.2 0L14.3 1A12.6 12.6 0 0 0 1.7 1z"/></svg><svg viewBox="0 0 26 11"><rect x=".5" y=".5" width="22" height="10" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="7" rx="1.8"/><rect x="23.5" y="3.5" width="2" height="4" rx="1" opacity=".45"/></svg></span></div>';
+const aiMark = '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="am" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fb6ff"/><stop offset=".55" stop-color="#7a5cff"/><stop offset="1" stop-color="#ff8fd0"/></linearGradient></defs><circle cx="16" cy="16" r="15" fill="url(#am)"/><path d="M16 7c.9 4.6 2.4 6.1 7 7-4.6.9-6.1 2.4-7 7-.9-4.6-2.4-6.1-7-7 4.6-.9 6.1-2.4 7-7z" fill="#fff"/><circle cx="23" cy="9" r="1.6" fill="#fff" opacity=".9"/></svg>';
+const phone = k => `<div class="phone" role="img" aria-label="쇼핑 앱 AI 에이전트 대화 화면">${sbar}
+<div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="#15131f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24" fill="#15131f"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></div>
+<div class="chat"><div class="me">노이즈 캔슬링 되고, 10만 원 이하인 무선 이어폰 찾아줘</div>
+<div class="airow"><div class="av">${aiMark}<span>모아쇼핑 AI</span></div><div class="aicol"><div class="ai">${MENT[k]}</div>
+<div class="rec">AI 추천 상품</div><div class="prod"><div class="img"><i>노이즈 캔슬링</i>${earbud}</div><div class="tx"><span class="nm">${PRODUCT.name}</span>
+<div class="pr"><s>119,000원</s><em>25%</em><b>${PRODUCT.price}</b></div>
+<div class="meta"><span>★</span> 4.6 (${PRODUCT.rev.replace('리뷰 ','')}) · 무료배송</div><span class="dl">내일(일) 도착 예정</span><span class="btn">상품 상세 보기</span></div></div>
+<div class="beta"><b>Beta</b>AI가 생성한 응답은 부정확할 수 있습니다.</div></div></div></div>
+<div class="inp"><div>AI에게 무엇이든 물어보세요</div><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div></div>`;
+const radio = (name, opts) => opts.map(([v,t])=>`<label class="opt"><input type="radio" name="${name}" value="${v}" ${A[name]===v?'checked':''}><span>${t}</span></label>`).join('');
+const likert = (cond, id, text) => `<div class="row" data-req="${cond}.${id}"><p>${text}</p><div class="lk" role="radiogroup" aria-label="${text}">${[1,2,3,4,5,6,7].map(n=>`<label><input type="radio" name="${cond}.${id}" value="${n}" ${A[cond][id]==n?'checked':''}>${n}</label>`).join('')}</div><div class="ends"><span>전혀 그렇지 않다</span><span>보통</span><span>매우 그렇다</span></div></div>`;
+const STEPS = [
+{lbl:'안내', html:()=>`<h1>AI 쇼핑 추천 멘트에 대한 사용자 인식 조사</h1>
+<div class="card"><p>안녕하세요. 저는 국민대학교 테크노디자인전문대학원 스마트경험디자인학과 석사과정 이소연입니다.</p>
+<p>본 설문은 네이버 쇼핑 AI 에이전트, 쿠팡 AI 상품 비교처럼 <b>AI가 대화하듯 상품을 추천해 주는 서비스에 대해 사용자가 어떻게 느끼는지</b> 알아보기 위한 조사입니다.</p>
+<ul class="info"><li>소요 시간: 약 5~7분</li><li>정답이 없는 질문이니 느끼신 그대로 응답해 주세요.</li><li>응답은 익명으로 처리되며, 수업 과제(정량연구방법) 목적으로만 사용됩니다.</li><li>참여는 자발적이며, 언제든 중단하실 수 있습니다.</li></ul>
+<p class="mute">문의: 이소연 (국민대학교 스마트경험디자인학과)</p></div>
+<div class="q" data-req="consent"><b>위 내용을 이해했으며, 설문에 참여하는 데 동의합니다.</b>${radio('consent',[['yes','동의합니다'],['no','동의하지 않습니다']])}</div>`,
+next:()=>A.consent==='no'?'out':null},
+{lbl:'참여 대상 확인', html:()=>`<h2>참여 대상 확인</h2>
+<div class="q" data-req="s1"><b>S1. 만 나이는 어떻게 되십니까?</b>${radio('s1',[['u19','만 19세 이하'],['20-24','만 20~24세'],['25-29','만 25~29세'],['30-34','만 30~34세'],['35-39','만 35~39세'],['40+','만 40세 이상']])}</div>
+<div class="q" data-req="s2"><b>S2. 최근 1년 안에 AI 쇼핑 기능을 이용한 적이 있습니까?</b><p class="mute">예: 네이버 쇼핑 AI 에이전트, 쿠팡 AI 상품 비교, 챗GPT·제미나이에게 상품 추천 받기 등</p>${radio('s2',[['yes','있다'],['no','없다']])}</div>`,
+next:()=>(A.s1==='u19'||A.s1==='40+'||A.s2==='no')?'out':null},
+{lbl:'이용 습관', html:()=>`<h2>AI 쇼핑 이용 습관</h2>
+<div class="q" data-req="s3"><b>S3. AI 쇼핑 기능에서 상품을 추천받은 뒤, 다른 상품을 더 찾아보는 편입니까?</b>${radio('s3',[['1','자주 더 찾아본다'],['2','가끔 더 찾아본다'],['3','거의 찾아보지 않는다'],['4','전혀 찾아보지 않는다']])}</div>`},
+{lbl:'첫 번째 화면', html:()=>evalHtml(order[0],1)},
+{lbl:'두 번째 화면', html:()=>evalHtml(order[1],2)},
+{lbl:'확인 질문', noBack:true, html:()=>`<h2>확인 질문</h2>
+<div class="q" data-req="q1"><b>Q1. 방금 본 화면에서 AI가 추천한 상품의 이름은 무엇이었습니까?</b>${radio('q1',[['nova','노바 버즈 라이트'],['sori','소리결 이어버드 S2'],['haru','하루 이어핏'],['dk','기억나지 않는다']])}</div>`},
+{lbl:'두 화면 비교', noBack:true, html:()=>{const r = pairLeft==='con'?['con','cho']:['cho','con'];
+return `<h2>두 화면 비교</h2>
+<div class="q" data-req="p1"><b>P1. 아래 두 화면 중, 실제 쇼핑에서 더 받고 싶은 추천 멘트는 무엇입니까?</b>
+<div class="pair"><div><h3>가</h3>${phone(r[0])}</div><div><h3>나</h3>${phone(r[1])}</div></div>
+${radio('p1',[[r[0],'가 화면'],[r[1],'나 화면']])}</div>`}},
+{lbl:'응답자 정보', final:true, html:()=>`<h2>응답자 정보</h2>
+<div class="q" data-req="d1"><b>D1. 성별은 무엇입니까?</b>${radio('d1',[['m','남성'],['f','여성'],['na','응답하지 않음']])}</div>`}
+];
+function evalHtml(k, n){
+return `<h2>${n===1?'첫 번째':'두 번째'} 화면</h2>
+${n===1?`<div class="scene"><p>당신은 출퇴근길에 쓸 <b>무선 이어폰</b>을 사려고 합니다.<br>쇼핑 앱의 AI 에이전트에게 "노이즈 캔슬링 되고, 10만 원 이하인 무선 이어폰 찾아줘"라고 요청했고, AI가 아래와 같이 답했습니다. <b>아직 구매하기 전</b>입니다.</p><p style="margin:0"><b>화면을 자세히 본 뒤 질문에 답해 주세요.</b></p></div>`:`<div class="scene"><p style="margin:0">같은 요청에 대한 또 다른 답변 화면입니다. 화면을 자세히 본 뒤 질문에 답해 주세요.</p></div>`}
+${phone(k)}
+<div class="stick" aria-hidden="true">${aiMark}<div><small>AI 추천 멘트</small>${MENT[k]}</div></div>
+${GRIDS.map(g=>`<p class="lead">${g.lead}</p>${g.items.map(([id,t])=>likert(k,id,t)).join('')}`).join('')}`;
+}
+function setVal(name, v){ const [a,b] = name.split('.'); if(b){A[a][b]=+v}else{A[a]=v} }
+function getVal(key){ const [a,b] = key.split('.'); return b ? A[a][b] : A[a] }
+function render(){
+const s = STEPS[step];
+app.innerHTML = s.html() + `<div class="err" id="err" aria-live="polite"></div><div class="nav">${step>0&&!s.noBack?'<button id="back">이전</button>':''}<button class="go" id="next">${s.final?'제출하기':'다음'}</button></div>`;
+document.getElementById('stepLbl').textContent = `${step+1} / ${STEPS.length} · ${s.lbl}`;
+document.getElementById('barFill').style.width = (step/STEPS.length*100)+'%';
+window.scrollTo(0,0);
+}
+app.addEventListener('input', e=>{ if(e.target.dataset.fb) A.fb[e.target.dataset.fb] = e.target.value });
+app.addEventListener('change', e=>{
+if(e.target.type==='radio'){ setVal(e.target.name, e.target.value); e.target.closest('[data-req]')?.classList.remove('miss') }
+});
+app.addEventListener('click', e=>{
+if(e.target.id==='back'){ step--; render(); return }
+if(e.target.id!=='next') return;
+const missing = [...app.querySelectorAll('[data-req]')].filter(el=>getVal(el.dataset.req)==null);
+missing.forEach(el=>el.classList.add('miss'));
+if(missing.length){ document.getElementById('err').textContent = `응답하지 않은 문항이 ${missing.length}개 있어요.`; missing[0].scrollIntoView({behavior:'smooth',block:'center'}); return }
+const s = STEPS[step];
+if(s.next && s.next()==='out'){ finish(false); return }
+if(s.final){ finish(true); return }
+step++; render();
+});
+function flat(){
+const r = {version:A.version, submitted_at:new Date().toISOString(), duration_sec:Math.round((Date.now()-t0)/1000), order:A.order, pair_left:A.pairLeft,
+consent:A.consent, s1:A.s1, s2:A.s2, s3:A.s3, p1:A.p1||'', q1:A.q1||'', attention_ok:A.q1==='sori', d1:A.d1||''};
+for(const k of ['con','cho']) for(const id of ITEM_IDS) r[`${k}_${id}`] = A[k][id] ?? '';
+for(const [id] of FB) r[id] = (A.fb[id]||'').trim();
+return r;
+}
+async function finish(complete){
+const r = flat(); r.complete = complete;
+document.getElementById('barFill').style.width = '100%';
+document.getElementById('stepLbl').textContent = '완료';
+app.innerHTML = complete
+? `<div class="end"><div class="mark">✓</div><h1>감사합니다</h1></div><div class="card"><p>설문에 참여해 주셔서 진심으로 감사합니다.</p><p>본 설문에서 보여드린 쇼핑 앱 화면과 상품(소리결 이어버드 S2)은 <b>연구를 위해 만든 가상의 화면</b>이며, 실제 서비스·상품과는 관련이 없습니다. 응답해 주신 내용은 익명으로 처리되며 수업 과제 목적으로만 사용됩니다.</p><p class="mute" id="saveMsg">응답을 저장하는 중…</p></div>`
+: `<div class="end"><h1>참여해 주셔서 감사합니다</h1></div><div class="card"><p>아쉽게도 본 설문의 참여 대상이 아니셔서 여기서 설문을 마칩니다.</p><p class="mute" id="saveMsg"></p></div>`;
+if(!complete) return;
+const msg = document.getElementById('saveMsg');
+const fail = ()=>{
+msg.innerHTML = '응답이 저장되지 않았어요. 아래 버튼으로 응답을 복사해 연구자에게 보내 주세요.<br><button id="cp" style="margin-top:10px">응답 복사</button>';
+document.getElementById('cp').onclick = async ()=>{ try{ await navigator.clipboard.writeText(JSON.stringify(r)); msg.lastChild.textContent='복사되었습니다' }catch(e){ msg.insertAdjacentHTML('beforeend',`<textarea readonly>${escH(JSON.stringify(r))}</textarea>`) } };
+};
+try{
+fetch('https://script.google.com/macros/s/AKfycbwBAEZedoKWmc5r0pnUKfIqEowXBW6_hzEtntbwXvGAhgGUx2SU8jU0zeQyIVLb-MED6w/exec', {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(r)}).then(()=>{ msg.textContent = '응답이 저장되었습니다. 창을 닫으셔도 됩니다.' }).catch(fail);
+}catch(err){ fail() }
+}
+let unsub = null, dashData = [], onlyOk = true;
+function escH(v){ return String(v ?? '').replace(/[&<>"]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) }
+render();
+}
+</script>
+</body>
+</html>
